@@ -1,0 +1,22 @@
+{
+  "name": "payperdoc-ai-agent",
+  "version": "1.0.0",
+  "description": "CLI + API tool that summarizes documents using AI with Solana crypto payments",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "cli": "node cli.js",
+    "demo": "node demo.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.87.6",
+    "axios": "^1.6.2",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "groq-sdk": "^0.3.3"
+  },
+  "keywords": ["solana", "ai", "payments", "http402", "blockchain"],
+  "author": "PayPerDoc Team",
+  "license": "MIT"
+}

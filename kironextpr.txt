@@ -1,0 +1,238 @@
+You are a senior full-stack Web3 engineer.
+I have an existing Node.js project called **PayPerDoc AI Agent** that implements a document summarization agent with an HTTP 402 payment flow using Solana devnet.
+Your task is to **modify and extend the project** so it fully complies with the **Vibe-A-Thon hackathon requirements**.
+The updated system must use:
+* Node.js (Express server)
+* facinet-sdk for x402 payment middleware
+* Avalanche Fuji C-Chain
+* Solidity smart contract deployed on Fuji testnet
+* CLI agent
+* AI summarization
+* ERC20 token payment verification
+Do NOT remove existing functionality unless necessary. Extend it.
+---
+PROJECT GOAL
+Build a system called **PayPerDoc AI Agent**.
+It allows users to submit a document for summarization.
+Before summarization is executed, the server must return **HTTP 402 Payment Required**.
+The response must contain payment instructions.
+After payment is made using Avalanche Fuji tokens, the client retries the request with a payment signature.
+The server verifies the payment using the Avalanche network.
+If verified, the server executes the AI summarization and returns the result.
+---
+TECH STACK
+Backend:
+Node.js
+Express
+Payments:
+facinet-sdk
+Avalanche Fuji
+Smart Contract:
+Solidity
+ERC20 token
+AI:
+Groq API or OpenAI
+Interface:
+CLI agent
+---
+SMART CONTRACT
+Use the following contract:
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+contract CustomERC20 is ERC20, Ownable {
+    uint8 private constant _customDecimals = 16;
+    constructor(
+        string memory name_,
+        string memory symbol_
+    ) ERC20(name_, symbol_) Ownable(msg.sender) {}
+    function decimals() public pure override returns (uint8) {
+        return _customDecimals;
+    }
+    function mint(address to, uint256 amount) external onlyOwner {
+        uint256 scaledAmount = amount * (10 ** _customDecimals);
+        _mint(to, scaledAmount);
+    }
+}
+```
+Deployment network:
+Avalanche Fuji C-Chain
+After deployment the contract address must be stored in `.env`.
+---
+SERVER REQUIREMENTS
+Implement the following API endpoints.
+GET /health
+Returns system health.
+GET /payment-info
+Returns price, wallet address, network.
+POST /summarize
+If payment is missing:
+Return HTTP 402.
+Include:
+price
+wallet address
+network
+instructions
+If payment header exists:
+Verify payment transaction.
+
+If valid:
+
+Run AI summarizer and return summary.
+
+---
+
+PAYMENT FLOW
+
+1 Client sends request
+
+POST /summarize
+
+2 Server returns:
+
+HTTP 402 Payment Required
+
+3 Client sends payment on Avalanche Fuji.
+
+4 Client retries request with header:
+
+x-payment-signature
+
+5 Server verifies transaction using Avalanche RPC.
+
+6 If valid → return AI summary.
+
+---
+
+FACINET SDK
+
+Integrate facinet-sdk as middleware to generate x402 responses.
+
+Example flow:
+
+Request → facinet paywall → payment verification → summarization
+
+---
+
+CLI AGENT
+
+Create a CLI tool that runs like:
+
+npm run cli sample.txt
+
+Steps:
+
+1 Read file
+2 Send summarize request
+3 If HTTP 402 returned
+4 Display payment instructions
+5 Accept payment signature
+6 Retry request
+7 Print AI summary
+
+---
+
+AI SUMMARIZATION
+
+Use Groq or OpenAI.
+
+Prompt:
+
+"Summarize the following document clearly and concisely."
+
+Return formatted bullet point summary.
+
+---
+
+PROJECT STRUCTURE
+
+```
+payperdoc-ai-agent
+│
+├── server
+│   ├── server.js
+│   ├── routes.js
+│   ├── payment.js
+│   └── summarizer.js
+│
+├── cli
+│   └── cli.js
+│
+├── contracts
+│   └── CustomERC20.sol
+│
+├── demo.js
+├── sample.txt
+├── package.json
+├── README.md
+└── .env
+```
+
+---
+
+ENVIRONMENT VARIABLES
+
+Update `.env` with the following fields.
+
+PORT=3000
+
+GROQ_API_KEY=
+
+FACINET_API_KEY=
+
+AVALANCHE_RPC=https://api.avax-test.network/ext/bc/C/rpc
+
+AVALANCHE_CHAIN_ID=43113
+
+AVAX_MERCHANT_WALLET=
+
+ERC20_CONTRACT_ADDRESS=
+
+PRICE_PER_SUMMARY=0.001
+
+NETWORK=avalanche-fuji
+
+---
+
+DEMO REQUIREMENTS
+
+Create a demo script that shows:
+
+1 Server health check
+2 Summarization request
+3 HTTP 402 response
+4 Mock payment
+5 Retry request
+6 AI summary returned
+
+The demo must run with:
+
+npm run demo
+
+---
+
+README REQUIREMENTS
+
+Explain:
+
+Project concept
+Payment flow
+How x402 works
+How Avalanche smart contract is used
+How to run CLI agent
+
+Include contract address and Fuji explorer link.
+
+---
+
+IMPORTANT
+
+The final code must:
+
+* run locally
+* demonstrate HTTP 402 payment
+* integrate Avalanche smart contract
+* work with CLI demo
+* be hackathon demo ready
